@@ -42,7 +42,7 @@
             position: sticky;
             top: 0;
             box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-            z-index: 100;
+            z-index: 101;
         }
 
         nav {
@@ -83,6 +83,8 @@
             color: white;
             text-align: center;
             padding: 6rem 20px;
+            position: relative;
+            z-index: 2;
         }
 
         .hero h1 {
@@ -115,6 +117,8 @@
             max-width: 1200px;
             margin: 0 auto;
             padding: 0 20px;
+            position: relative;
+            z-index: 2;
         }
 
         section {
@@ -289,6 +293,7 @@
     </style>
 </head>
 <body>
+    <canvas id="snakeCanvas" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; background: transparent;"></canvas>
     <header>
         <nav>
             <div class="logo">Noel L. Mira Jr.</div>
@@ -304,7 +309,7 @@
 
     <section class="hero" id="home">
         <h1>Hi, I'm Noel L. Mira Jr.</h1>
-        <p>Aspiring Developer | Learning & Growing</p>
+        <p>Technical Virtual Assistant</p>
         <a href="#projects" class="cta-button">View My Work</a>
     </section>
 
@@ -313,9 +318,10 @@
             <h2>About Me</h2>
             <div class="about-content">
                 <div class="about-text">
-                    <p>Welcome to my portfolio! I'm a passionate developer with a love for creating beautiful and functional web applications.</p>
-                    <p>I specialize in modern web technologies and enjoy tackling complex problems with elegant solutions. When I'm not coding, you'll find me exploring new technologies and contributing to open-source projects.</p>
-                    <p>Let's build something amazing together!</p>
+                    <p>Welcome to my portfolio! I'm a front-end and technical-focused developer with a strong interest in automation and modern web technologies.</p>
+                    <p>I build clean, responsive, and user-friendly web interfaces while also working with tools and systems that streamline workflows and automate repetitive tasks. I enjoy turning complex requirements into simple, efficient solutions.</p>
+                    <p>Currently, I'm continuously learning and applying technologies related to front-end development, automation, and digital tools to improve productivity and performance.</p>
+                    <p>Let's build smart, efficient, and impactful digital solutions together.</p>
                 </div>
                 <div class="about-skills">
                     <div class="about-skill-item">
@@ -417,5 +423,84 @@
     <footer>
         <p>&copy; 2026 Noel L. Mira Jr. All rights reserved.</p>
     </footer>
+
+    <script>
+        // Snake Animation Background
+        const canvas = document.getElementById('snakeCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        class Snake {
+            constructor() {
+                this.nodes = [];
+                this.length = 30;
+                for (let i = 0; i < this.length; i++) {
+                    this.nodes.push({
+                        x: Math.random() * canvas.width,
+                        y: Math.random() * canvas.height,
+                        size: 2 + Math.random() * 5
+                    });
+                }
+            }
+
+            moveTo(x, y) {
+                this.nodes[this.nodes.length - 1].updateRelative(x, y);
+                let dist = ((x - this.nodes[this.nodes.length - 1].x) ** 2 + (y - this.nodes[this.nodes.length - 1].y) ** 2) ** 0.5;
+                let len = 0;
+                for (let i = this.nodes.length - 1; i > 0; i--) {
+                    let node = this.nodes[i];
+                    let ang = Math.atan2(node.y - y, node.x - x);
+                    node.x = x + len * Math.cos(ang);
+                    node.y = y + len * Math.sin(ang);
+                    len += node.size;
+                }
+            }
+
+            draw() {
+                ctx.strokeStyle = 'rgba(100, 200, 150, 0.5)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(this.nodes[0].x, this.nodes[0].y);
+                for (let i = 1; i < this.nodes.length; i++) {
+                    ctx.lineTo(this.nodes[i].x, this.nodes[i].y);
+                }
+                ctx.stroke();
+
+                for (let node of this.nodes) {
+                    ctx.fillStyle = 'rgba(100, 200, 150, 0.3)';
+                    ctx.beginPath();
+                    ctx.arc(node.x, node.y, node.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+        }
+
+        const snake = new Snake();
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Move snake towards mouse or random point
+            const targetX = canvas.width / 2 + Math.sin(Date.now() / 2000) * 200;
+            const targetY = canvas.height / 2 + Math.cos(Date.now() / 2500) * 200;
+            
+            snake.moveTo(targetX, targetY);
+            snake.draw();
+            
+            requestAnimationFrame(animate);
+        }
+
+        document.addEventListener('mousemove', (e) => {
+            snake.moveTo(e.clientX, e.clientY);
+        });
+
+        animate();
+    </script>
 </body>
 </html>
